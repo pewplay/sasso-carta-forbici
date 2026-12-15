@@ -1,81 +1,158 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title>Rock Paper Scissors</title>
-	<meta name="description" content="Play Rock, Paper, Scissors against the house.">
-	<meta name="author" content="ozboware">
-	<link href="./assets/css/style.css" rel="stylesheet">
-	<link rel="icon" href="./assets/images/thumb.png" type="image/png" sizes="32x32">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Rock Paper Scissors</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-	<div class="app" id="app">
-		<header class="head">
-			<h1 class="head-title">Rock<br>Paper<br>Scissors</h1>
-			<div class="score-box" aria-live="polite">
-				<span class="score-label">Score</span>
-				<span class="score-value" id="score">0</span>
-			</div>
-		</header>
+  <!-- Original PewPlay tokens, drawn as SVG symbols and reused everywhere. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-rock" viewBox="0 0 100 100">
+        <polygon points="50,8 82,26 92,58 74,90 34,94 10,68 16,30" fill="#8d99ae"/>
+        <polygon points="50,8 82,26 62,48 34,40 16,30" fill="#aeb9cc"/>
+        <polygon points="62,48 92,58 74,90 48,72" fill="#6e7a90"/>
+        <polygon points="34,40 62,48 48,72 34,94 10,68" fill="#7d8aa0"/>
+        <polyline points="34,40 48,56 44,72" fill="none" stroke="#55617a" stroke-width="3" stroke-linecap="round"/>
+        <polyline points="62,48 70,62" fill="none" stroke="#55617a" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-paper" viewBox="0 0 100 100">
+        <g transform="rotate(-6 50 50)">
+          <rect x="24" y="8" width="52" height="84" rx="5" fill="#fff3d6"/>
+          <polygon points="76,8 76,30 54,8" fill="#f2c14e"/>
+          <polyline points="54,8 54,30 76,30" fill="none" stroke="#d99a26" stroke-width="3"/>
+          <g stroke="#2ea8a0" stroke-width="5" stroke-linecap="round">
+            <line x1="35" y1="44" x2="66" y2="44"/>
+            <line x1="35" y1="58" x2="66" y2="58"/>
+            <line x1="35" y1="72" x2="55" y2="72"/>
+          </g>
+        </g>
+      </symbol>
+      <symbol id="i-scissors" viewBox="0 0 100 100">
+        <polygon points="38,52 88,10 92,18 48,60" fill="#d7dde8"/>
+        <polygon points="62,52 14,14 10,22 52,60" fill="#aeb9cc"/>
+        <circle cx="50" cy="56" r="5" fill="#6a4af0"/>
+        <circle cx="34" cy="80" r="13" fill="none" stroke="#ef5b3a" stroke-width="8"/>
+        <circle cx="68" cy="80" r="13" fill="none" stroke="#2ea8a0" stroke-width="8"/>
+      </symbol>
+      <symbol id="i-sealed" viewBox="0 0 100 100">
+        <rect x="22" y="14" width="56" height="72" rx="10" fill="#241b4d"/>
+        <rect x="22" y="14" width="56" height="72" rx="10" fill="none" stroke="#a78bfa" stroke-width="4" stroke-dasharray="8 7"/>
+        <circle cx="50" cy="50" r="17" fill="#f2c14e"/>
+        <path d="M42 50 l6 6 l11 -12" fill="none" stroke="#7a5200" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
 
-		<ul class="stats" aria-label="Statistics">
-			<li><span class="stat-label">Wins</span> <b id="stat-wins">0</b></li>
-			<li><span class="stat-label">Losses</span> <b id="stat-losses">0</b></li>
-			<li><span class="stat-label">Draws</span> <b id="stat-draws">0</b></li>
-			<li><span class="stat-label">Streak</span> <b id="stat-streak">0</b></li>
-			<li><span class="stat-label">Best</span> <b id="stat-best">0</b></li>
-		</ul>
+  <main id="app">
+    <div id="hud" class="hidden" aria-live="polite">
+      <span id="hud-score" class="chip"></span>
+      <span id="hud-round" class="chip turn"></span>
+      <span id="hud-streak" class="chip"></span>
+    </div>
 
-		<main class="board" id="board">
-			<!-- Step 1: pick a move -->
-			<section class="pick" id="pick" aria-label="Choose your move">
-				<div class="triangle">
-					<svg class="triangle-lines" viewBox="0 0 290 255" aria-hidden="true" preserveAspectRatio="none">
-						<polygon points="50,50 240,50 145,205"></polygon>
-					</svg>
-					<button type="button" class="token token-paper" data-move="paper" aria-label="Paper (P)"><i class="icon-icon-paper"></i></button>
-					<button type="button" class="token token-scissors" data-move="scissors" aria-label="Scissors (S)"><i class="icon-icon-scissors"></i></button>
-					<button type="button" class="token token-rock" data-move="rock" aria-label="Rock (R)"><i class="icon-icon-rock"></i></button>
-				</div>
-			</section>
+    <section id="stage" class="hidden" aria-label="Duel arena">
+      <div class="duel">
+        <div class="side" id="side-0">
+          <div class="side-head"><span class="badge round" aria-hidden="true">1</span><span class="side-name" id="name-0">You</span></div>
+          <div class="token" id="token-0"><svg aria-hidden="true"><use id="use-0" href="#i-sealed"/></svg></div>
+          <div class="side-pick" id="pick-0">?</div>
+        </div>
+        <div class="vs" aria-hidden="true">VS</div>
+        <div class="side" id="side-1">
+          <div class="side-head"><span class="badge square" aria-hidden="true">2</span><span class="side-name" id="name-1">CPU</span></div>
+          <div class="token" id="token-1"><svg aria-hidden="true"><use id="use-1" href="#i-sealed"/></svg></div>
+          <div class="side-pick" id="pick-1">?</div>
+        </div>
+      </div>
+      <p id="result" aria-live="polite"></p>
+      <div id="history" aria-label="Throw history"></div>
+      <div id="pick-row" role="group" aria-label="Choose your throw">
+        <button class="pick" type="button" data-pick="0" aria-label="Throw rock (R)">
+          <svg aria-hidden="true"><use href="#i-rock"/></svg><span>Rock</span><kbd>R</kbd>
+        </button>
+        <button class="pick" type="button" data-pick="1" aria-label="Throw paper (P)">
+          <svg aria-hidden="true"><use href="#i-paper"/></svg><span>Paper</span><kbd>P</kbd>
+        </button>
+        <button class="pick" type="button" data-pick="2" aria-label="Throw scissors (S)">
+          <svg aria-hidden="true"><use href="#i-scissors"/></svg><span>Scissors</span><kbd>S</kbd>
+        </button>
+      </div>
+      <button id="btn-next" class="pp-btn primary hidden" type="button">Next throw</button>
+      <p id="hint"></p>
+    </section>
 
-			<!-- Step 2: the duel -->
-			<section class="duel" id="duel" hidden>
-				<div class="side side-player">
-					<span class="side-label">You picked</span>
-					<div class="slot" id="player-slot"></div>
-				</div>
-				<div class="side side-house">
-					<span class="side-label">The house picked</span>
-					<div class="slot" id="house-slot"></div>
-				</div>
-				<div class="result" id="result" aria-live="polite">
-					<p class="result-msg" id="result-msg"></p>
-					<button type="button" class="btn btn-again" id="btn-again">Play again</button>
-				</div>
-			</section>
-		</main>
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
 
-		<footer class="foot">
-			<p class="keys-hint">Keys: R, P, S &middot; Enter to play again</p>
-			<button type="button" class="btn btn-rules" id="btn-rules">Rules</button>
-		</footer>
-	</div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><use href="#i-rock" x="2" y="14" width="24" height="24"/><use href="#i-paper" x="26" y="4" width="24" height="24"/><use href="#i-scissors" x="26" y="26" width="24" height="24"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Rock Paper Scissors</h1>
+            <p class="pp-start-lead">Seal your throw, reveal together. First to 5 — a streak of 3 earns a bonus.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="42" cy="45" r="30" fill="#161622"/><use href="#i-rock" x="20" y="23" width="44" height="44"/><circle cx="118" cy="45" r="30" fill="#161622"/><use href="#i-scissors" x="96" y="23" width="44" height="44"/><rect x="66" y="8" width="28" height="16" rx="8" fill="#161622"/><text x="80" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">Easy is random. Normal and Hard learn your habits.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn" type="button" data-level="0">Easy</button>
+              <button class="seg-btn" type="button" data-level="1">Normal</button>
+              <button class="seg-btn" type="button" data-level="2">Hard</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="42" cy="45" r="30" fill="#161622"/><use href="#i-paper" x="20" y="23" width="44" height="44"/><circle cx="118" cy="45" r="30" fill="#161622"/><use href="#i-sealed" x="96" y="23" width="44" height="44"/><circle cx="24" cy="80" r="8" fill="#161622"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#161622"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">Secret picks on one device: seal, pass, reveal.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="42" cy="50" r="28" fill="#161622"/><use href="#i-sealed" x="21" y="29" width="42" height="42"/><circle cx="118" cy="50" r="28" fill="#161622"/><use href="#i-sealed" x="97" y="29" width="42" height="42"/><path d="M64 20a22 22 0 0 1 32 0M70 27a13 13 0 0 1 20 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. Throws stay sealed.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
 
-	<div class="modal" id="rules" hidden>
-		<div class="modal-backdrop" data-close></div>
-		<div class="rules-block" role="dialog" aria-modal="true" aria-labelledby="rules-title">
-			<div class="rules-head">
-				<h2 id="rules-title">Rules</h2>
-				<button type="button" class="btn-close" data-close aria-label="Close rules"><i class="icon-icon-close"></i></button>
-			</div>
-			<img class="rules-image" src="./assets/images/image-rules.svg" alt="Paper beats rock, rock beats scissors, scissors beats paper" draggable="false">
-			<p class="rules-text">Win: +1 point. Lose: &minus;1 point (never below zero). Draw: no change.</p>
-			<button type="button" class="btn btn-reset" id="btn-reset">Reset score &amp; stats</button>
-		</div>
-	</div>
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><use href="#i-rock" x="2" y="14" width="24" height="24"/><use href="#i-paper" x="26" y="4" width="24" height="24"/><use href="#i-scissors" x="26" y="26" width="24" height="24"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Rock Paper Scissors</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+  </main>
 
-	<script src="./assets/js/game.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
