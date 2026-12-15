@@ -368,9 +368,9 @@
       myCommit.revealed = true;
       sendToHost({ k: 'reveal', round: S.round, pick: myCommit.pick, salt: myCommit.salt });
     }
+    if (!snap.over && panelOpen && againMe) hidePanel();   // rematch started (before updateUI: panelOpen disables the pick buttons)
     updateUI();
     if (snap.over && !wasOver) after(1.0, matchOver);
-    if (!snap.over && panelOpen && againMe) hidePanel();   // rematch started
     if (!snap.over) { againMe = false; againPeer = false; }
   }
   function requestRematch() {
