@@ -5,7 +5,11 @@
    Online (common lobby). Online throws are sealed: each player first sends
    a hash commitment of their throw, and only when both commitments are in
    does anyone reveal, so neither side can react to the other. The host
-   arbitrates and broadcasts the state. Turn-based: no realtime netcode. */
+   arbitrates and broadcasts the state. Turn-based: no realtime netcode.
+   Zero-bar HUD (Tank Duel standard, adapted): mode panel top-left,
+   big scoreboard top-centre, red fullscreen + pause/sound top-right
+   (also in the menu), mini ping bottom-left online only. Tap a token
+   to throw: no extra touch buttons needed. */
 (function () {
   var GAME_ID = 'sasso-carta-forbici';
   var TARGET = 5;
@@ -16,7 +20,14 @@
   var startEl = document.getElementById('start');
   var stageEl = document.getElementById('stage');
   var overlayEl = document.getElementById('overlay');
-  var hudEl = document.getElementById('hud');
+  var hudModeEl = document.getElementById('hud-mode');
+  var hudModeName = document.getElementById('hud-mode-name');
+  var scoreEl = document.getElementById('scoreboard');
+  var sbSideL = document.getElementById('sb-side-l'), sbSideR = document.getElementById('sb-side-r');
+  var sbNameL = document.getElementById('sb-name-l'), sbNameR = document.getElementById('sb-name-r');
+  var sbScoreL = document.getElementById('sb-score-l'), sbScoreR = document.getElementById('sb-score-r');
+  var pingEl = document.getElementById('ping'), pingMs = document.getElementById('ping-ms');
+  var btnPause = document.getElementById('btn-pause'), btnFs = document.getElementById('btn-fullscreen');
   var hudScore = document.getElementById('hud-score');
   var hudRound = document.getElementById('hud-round');
   var hudStreak = document.getElementById('hud-streak');
@@ -86,6 +97,7 @@
   var hostCommits = {}, hostReveals = {};
   var againMe = false, againPeer = false;
   var lastPeerSeen = 0, lastPeerBeat = 0, beatTimer = 0, waitingShown = false, hiddenSince = 0;
+  var netRtt = null;   // mini ping readout, online only
 
   function after(sec, fn) { timers.push({ t: sec, fn: fn }); }
   function resetMatch() {
@@ -136,12 +148,38 @@
     document.getElementById('use-' + side).setAttribute('href', icon);
     document.getElementById('pick-' + side).textContent = label;
   }
+  var LEVEL_NAMES = ['Easy', 'Normal', 'Hard'];
+  function syncChrome() {
+    var inGame = playing;
+    hudModeEl.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    btnPause.classList.toggle('hidden', !inGame);
+    var ping = inGame && mode === 'online' && netRtt != null;
+    pingEl.classList.toggle('hidden', !ping);
+    if (ping) {
+      var ms = Math.round(netRtt);
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 150 ? '' : ms <= 400 ? 'warn' : 'bad';
+    }
+  }
   function updateUI() {
     if (!S) return;
     var n = names();
     document.getElementById('name-0').textContent = n[0];
     document.getElementById('name-1').textContent = n[1];
-    hudScore.textContent = n[0] + ' ' + S.scores[0] + ' — ' + S.scores[1] + ' ' + n[1];
+    hudModeName.textContent = mode === 'cpu' ? 'vs Computer · ' + LEVEL_NAMES[level]
+      : mode === 'duo' ? '2 players' : 'Online';
+    sbNameL.textContent = n[0]; sbNameR.textContent = n[1];
+    sbScoreL.textContent = S.scores[0]; sbScoreR.textContent = S.scores[1];
+    var revealNow = (S.phase === 'reveal' || S.over) && S.last;
+    var active = revealNow ? (S.last.winner === 2 ? -1 : S.last.winner)
+      : mode === 'cpu' ? 0
+      : mode === 'duo' ? picker
+      : (myCommit && myCommit.round === S.round ? 1 - mySlot : mySlot);
+    sbSideL.classList.toggle('turn', active === 0);
+    sbSideR.classList.toggle('turn', active === 1);
+    syncChrome();
+    hudScore.textContent = 'streak of 3: +1 ★';
     hudRound.textContent = S.over ? 'Match over' : 'Throw ' + S.round + ' · first to ' + TARGET;
     hudStreak.textContent = 'Streak ★ ' + S.streaks[0] + '–' + S.streaks[1];
     var reveal = (S.phase === 'reveal' || S.over) && S.last;
@@ -173,7 +211,7 @@
         '<svg aria-hidden="true"><use href="' + ICONS[h.p[0]] + '"/></svg>' + mark +
         '<svg aria-hidden="true"><use href="' + ICONS[h.p[1]] + '"/></svg></span>';
     }).join('');
-    stageEl.setAttribute('aria-label', 'Duel arena. ' + hudScore.textContent + '. ' + resultEl.textContent);
+    stageEl.setAttribute('aria-label', 'Duel arena. ' + n[0] + ' ' + S.scores[0] + ' — ' + S.scores[1] + ' ' + n[1] + '. ' + resultEl.textContent);
   }
   function hintText() {
     if (!S || S.over) return '';
@@ -394,9 +432,11 @@
     stateSeq = 0; appliedSeq = 0; waitingShown = false;
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     startEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
-    hidePanel();
+    stageEl.classList.remove('hidden');
+    netRtt = null;
+    hidePanel(); syncChrome();
     resetMatch();
+    sendProbe('ping', performance.now());
     resultEl.textContent = '';
     updateUI();
     if (r.isHost) broadcast();
@@ -404,12 +444,16 @@
     r.on('event', function (e) {
       if (e.mine) return;
       lastPeerSeen = performance.now();
+      if (e.type === 'ping') { sendProbe('pong', e.d && e.d.t); return; }
+      if (e.type === 'pong') { notePong(e.d && e.d.t); return; }
       if (e.type === 'commit') hostReceiveCommit(1, e.d.round, e.d.hash);
       else if (e.type === 'reveal') hostReceiveReveal(1, e.d.round, e.d.pick, e.d.salt);
       else if (e.type === 'again') { againPeer = true; checkRematch(); }
     });
     r.on('direct-message', function (msg) {
       lastPeerSeen = performance.now();
+      if (msg.k === 'ping') { sendProbe('pong', msg.t); return; }
+      if (msg.k === 'pong') { notePong(msg.t); return; }
       if (msg.k === 'commit') hostReceiveCommit(1, msg.round, msg.hash);
       else if (msg.k === 'reveal') hostReceiveReveal(1, msg.round, msg.pick, msg.salt);
       else if (msg.k === 'again') { againPeer = true; checkRematch(); }
@@ -428,7 +472,24 @@
     if (!playing || mode !== 'online') return;
     showPanel('Online', text, 'Main menu', openMenu, 'Main menu', openMenu);
   }
+  function sendProbe(k, t) {
+    if (!room) return;
+    var m = { k: k, t: t };
+    try {
+      if (!room.sendDirect(m, { reliable: true })) {
+        var pr = room.send(k, m);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* ping is best-effort */ }
+  }
+  function notePong(t) {
+    if (!t) return;
+    var rtt = performance.now() - t;
+    netRtt = netRtt == null ? rtt : netRtt + (rtt - netRtt) * 0.4;
+    syncChrome();
+  }
   function leaveOnline() {
+    netRtt = null; pingEl.classList.add('hidden');
     if (room) { var r = room; room = null; try { r.leave(); } catch (e) {} }
   }
 
@@ -451,8 +512,8 @@
     leaveOnline();
     mode = m; playing = true; paused = false;
     startEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
-    hidePanel();
+    stageEl.classList.remove('hidden');
+    hidePanel(); syncChrome();
     resetMatch();
     resultEl.textContent = '';
     updateUI();
@@ -461,7 +522,7 @@
     leaveOnline();
     playing = false; paused = false; timers = [];
     hidePanel();
-    stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
+    stageEl.classList.add('hidden'); syncChrome();
     startEl.classList.remove('hidden');
     updateRecord();
   }
@@ -491,6 +552,7 @@
   nextBtn.addEventListener('click', function () { nextBtn.blur(); sClick(); nextThrow(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (fsElement()) return;   // Esc exits fullscreen, no pause
       if (panelOpen && paused) { hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen) { pauseGame(); e.preventDefault(); }
       return;
@@ -523,7 +585,32 @@
     if (!window.PewPlayLobby) return;
     window.PewPlayLobby.open({ game: GAME_ID, max: 2, title: 'Play online', gameTitle: 'Rock Paper Scissors', onReady: startOnline, onCancel: openMenu });
   });
-  document.getElementById('btn-pause').addEventListener('click', function (e) { e.currentTarget.blur(); pauseGame(); });
+  btnPause.addEventListener('click', function (e) { e.currentTarget.blur(); pauseGame(); });
+  /* fullscreen: red button inside the game, also in the menu.
+     iPhone Safari has no element fullscreen: the button stays hidden.
+     If the request is refused (iframe without allowfullscreen) hide it. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   var soundBtn = document.getElementById('btn-sound');
   function syncSound() { soundBtn.setAttribute('aria-pressed', String(!muted)); soundBtn.setAttribute('aria-label', muted ? 'Sound off' : 'Sound on'); }
   soundBtn.addEventListener('click', function (e) { e.currentTarget.blur(); muted = !muted; store('muted', muted ? '1' : '0'); syncSound(); if (!muted) sClick(); });
@@ -550,7 +637,7 @@
     }
     if (mode === 'online' && room && playing) {
       beatTimer -= dt;
-      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
+      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} sendProbe('ping', performance.now()); }
       var silent = (now - lastPeerSeen) / 1000;
       if (silent > 30 && S && !S.over) { leftAlone('Your rival lost the connection or closed the game.'); lastPeerSeen = now; }
       else if (silent > 9 && !panelOpen && S && !S.over && !waitingShown) {
@@ -563,5 +650,6 @@
   }
   resetMatch();
   playing = false;
+  syncChrome();
   requestAnimationFrame(frame);
 })();

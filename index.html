@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#0f766e">
   <title>Rock Paper Scissors</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <!-- Original PewPlay tokens, drawn as SVG symbols and reused everywhere. -->
@@ -37,25 +36,41 @@
       <symbol id="i-scissors" viewBox="0 0 100 100">
         <polygon points="38,52 88,10 92,18 48,60" fill="#d7dde8"/>
         <polygon points="62,52 14,14 10,22 52,60" fill="#aeb9cc"/>
-        <circle cx="50" cy="56" r="5" fill="#6a4af0"/>
+        <circle cx="50" cy="56" r="5" fill="#d99a26"/>
         <circle cx="34" cy="80" r="13" fill="none" stroke="#ef5b3a" stroke-width="8"/>
         <circle cx="68" cy="80" r="13" fill="none" stroke="#2ea8a0" stroke-width="8"/>
       </symbol>
       <symbol id="i-sealed" viewBox="0 0 100 100">
-        <rect x="22" y="14" width="56" height="72" rx="10" fill="#241b4d"/>
-        <rect x="22" y="14" width="56" height="72" rx="10" fill="none" stroke="#a78bfa" stroke-width="4" stroke-dasharray="8 7"/>
-        <circle cx="50" cy="50" r="17" fill="#f2c14e"/>
-        <path d="M42 50 l6 6 l11 -12" fill="none" stroke="#7a5200" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="22" y="14" width="56" height="72" rx="8" fill="#fff7e0"/>
+        <path d="M24 20 L50 44 L76 20" fill="none" stroke="#d99a26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="22" y="14" width="56" height="72" rx="8" fill="none" stroke="#d9482f" stroke-width="4" stroke-dasharray="8 7"/>
+        <circle cx="50" cy="58" r="16" fill="#d9482f"/>
+        <circle cx="50" cy="58" r="16" fill="none" stroke="#a8321f" stroke-width="3"/>
+        <path d="M42 58 l6 6 l11 -12" fill="none" stroke="#fff7e0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
     </defs>
   </svg>
 
   <main id="app">
-    <div id="hud" class="hidden" aria-live="polite">
-      <span id="hud-score" class="chip"></span>
-      <span id="hud-round" class="chip turn"></span>
-      <span id="hud-streak" class="chip"></span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">vs Computer</div>
+      <div class="mode-sub" id="hud-streak"></div>
+      <div class="mode-turn" id="hud-round" aria-live="polite"></div>
     </div>
+
+    <div id="scoreboard" class="hidden">
+      <div class="sb-side left" id="sb-side-l">
+        <div class="sb-name" id="sb-name-l">You</div>
+        <div class="sb-score" id="sb-score-l">0</div>
+      </div>
+      <div class="sb-mid"><span>FIRST TO 5</span><span id="hud-score"></span></div>
+      <div class="sb-side right" id="sb-side-r">
+        <div class="sb-name" id="sb-name-r">CPU</div>
+        <div class="sb-score" id="sb-score-r">0</div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
 
     <section id="stage" class="hidden" aria-label="Duel arena">
       <div class="duel">
@@ -89,6 +104,9 @@
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -100,15 +118,15 @@
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><use href="#i-rock" x="2" y="14" width="24" height="24"/><use href="#i-paper" x="26" y="4" width="24" height="24"/><use href="#i-scissors" x="26" y="26" width="24" height="24"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#fff3d6"/><use href="#i-rock" x="2" y="14" width="24" height="24"/><use href="#i-paper" x="26" y="4" width="24" height="24"/><use href="#i-scissors" x="26" y="26" width="24" height="24"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Rock Paper Scissors</h1>
-            <p class="pp-start-lead">Seal your throw, reveal together. First to 5 — a streak of 3 earns a bonus.</p>
+            <p class="pp-start-lead">The playground duel on notebook paper: seal your throw, reveal together. First to 5 — a streak of 3 earns a bonus. Tap a token to throw; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="42" cy="45" r="30" fill="#161622"/><use href="#i-rock" x="20" y="23" width="44" height="44"/><circle cx="118" cy="45" r="30" fill="#161622"/><use href="#i-scissors" x="96" y="23" width="44" height="44"/><rect x="66" y="8" width="28" height="16" rx="8" fill="#161622"/><text x="80" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3d6"/><path d="M0 22h160M0 44h160M0 66h160" stroke="rgba(47,140,160,.45)" stroke-width="2"/><path d="M18 0v90" stroke="rgba(217,72,47,.55)" stroke-width="2"/><circle cx="42" cy="45" r="30" fill="#fffdf4" stroke="#0f766e" stroke-width="3"/><use href="#i-rock" x="20" y="23" width="44" height="44"/><circle cx="118" cy="45" r="30" fill="#fffdf4" stroke="#d9482f" stroke-width="3"/><use href="#i-scissors" x="96" y="23" width="44" height="44"/><rect x="66" y="8" width="28" height="16" rx="4" fill="#3d3428"/><text x="80" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff3d6">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">Easy is random. Normal and Hard learn your habits.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
@@ -119,15 +137,15 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="42" cy="45" r="30" fill="#161622"/><use href="#i-paper" x="20" y="23" width="44" height="44"/><circle cx="118" cy="45" r="30" fill="#161622"/><use href="#i-sealed" x="96" y="23" width="44" height="44"/><circle cx="24" cy="80" r="8" fill="#161622"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#161622"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3d6"/><path d="M0 22h160M0 44h160M0 66h160" stroke="rgba(47,140,160,.45)" stroke-width="2"/><path d="M18 0v90" stroke="rgba(217,72,47,.55)" stroke-width="2"/><circle cx="42" cy="45" r="30" fill="#fffdf4" stroke="#0f766e" stroke-width="3"/><use href="#i-paper" x="20" y="23" width="44" height="44"/><circle cx="118" cy="45" r="30" fill="#fffdf4" stroke="#d9482f" stroke-width="3"/><use href="#i-sealed" x="96" y="23" width="44" height="44"/><circle cx="24" cy="80" r="8" fill="#0f766e"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#d9482f"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
             <p class="pp-mode-text">Secret picks on one device: seal, pass, reveal.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="42" cy="50" r="28" fill="#161622"/><use href="#i-sealed" x="21" y="29" width="42" height="42"/><circle cx="118" cy="50" r="28" fill="#161622"/><use href="#i-sealed" x="97" y="29" width="42" height="42"/><path d="M64 20a22 22 0 0 1 32 0M70 27a13 13 0 0 1 20 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3d6"/><path d="M0 22h160M0 44h160M0 66h160" stroke="rgba(47,140,160,.45)" stroke-width="2"/><path d="M18 0v90" stroke="rgba(217,72,47,.55)" stroke-width="2"/><circle cx="42" cy="50" r="28" fill="#fffdf4" stroke="#0f766e" stroke-width="3"/><use href="#i-sealed" x="21" y="29" width="42" height="42"/><circle cx="118" cy="50" r="28" fill="#fffdf4" stroke="#d9482f" stroke-width="3"/><use href="#i-sealed" x="97" y="29" width="42" height="42"/><path d="M64 20a22 22 0 0 1 32 0M70 27a13 13 0 0 1 20 0" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match. Throws stay sealed.</p>
+            <p class="pp-mode-text">Share a six-character code or take a quick match. Throws stay sealed; ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
@@ -138,7 +156,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><use href="#i-rock" x="2" y="14" width="24" height="24"/><use href="#i-paper" x="26" y="4" width="24" height="24"/><use href="#i-scissors" x="26" y="26" width="24" height="24"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#fff3d6"/><use href="#i-rock" x="2" y="14" width="24" height="24"/><use href="#i-paper" x="26" y="4" width="24" height="24"/><use href="#i-scissors" x="26" y="26" width="24" height="24"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">Rock Paper Scissors</h1>
         </div>
@@ -155,6 +173,5 @@
   <script src="multiplayer/pewplay-mp.js"></script>
   <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

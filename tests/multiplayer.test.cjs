@@ -50,7 +50,10 @@ const logs = [];
   await sleep(2500);
 
   const dom = p => p.evaluate(() => ({
-    score: document.getElementById('hud-score').textContent,
+    score: document.getElementById('sb-name-l').textContent + ' ' +
+      document.getElementById('sb-score-l').textContent + ' — ' +
+      document.getElementById('sb-score-r').textContent + ' ' +
+      document.getElementById('sb-name-r').textContent,
     round: document.getElementById('hud-round').textContent,
     streak: document.getElementById('hud-streak').textContent,
     hint: document.getElementById('hint').textContent,
