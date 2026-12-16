@@ -1,1 +1,75 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"Rock Paper Scissors is the playground classic as a proper duel. Every throw is sealed first and revealed together, so nobody can react to the other side: you pick, your rival picks, then both hands open at once. Rock crushes scissors, scissors cut paper, paper covers rock, and the first to 5 points takes the match. Win three throws in a row and your streak earns a bonus point.\n\nAgainst the computer you choose the challenge. Easy throws completely at random, but Normal watches which throw you favour and Hard also learns what you tend to play after each throw, so repeating yourself gets punished. On one device, two players seal secret picks and pass the screen between throws. Online, you play a friend with a code or join a quick match, and throws stay sealed until both are in.\n\nYour match record and best streak against the computer are saved on your device. A match takes a minute or two: perfect for settling a friendly bet.","author":"PewPlay","category":"Casual","controls":[{"action":"Seal your throw: rock, paper or scissors","input":"Click / Tap a token"},{"action":"Seal rock, paper or scissors","input":"R / P / S (or 1 / 2 / 3)"},{"action":"Next throw after the reveal","input":"Enter / Space"},{"action":"Pause","input":"Esc"}],"cover":"cover.png","description":"Seal your throw and reveal together: rock, paper, scissors duels vs the computer, a friend on one device, or online. First to 5 wins.","faq":[{"answer":"Yes. It is completely free and runs in your browser with no download or sign-up.","question":"Is Rock Paper Scissors free to play?"},{"answer":"Yes. Choose Online, create a match and share the six-character code with your friend, join with their code, or pick a quick match against the next player who is waiting. Throws are sealed until both are in, so neither side can react to the other.","question":"Can I play online against a friend?"},{"answer":"Yes. In 2 players mode Player 1 seals a secret throw, passes the device, and Player 2 seals theirs before the reveal.","question":"Can two people play on the same device?"},{"answer":"No. The computer seals its throw before you pick. Easy is purely random; Normal and Hard only use your past throws in the match to guess what you might play next.","question":"Does the computer cheat?"},{"answer":"Yes. You simply tap the big token you want, in portrait or landscape.","question":"Does it work on phones and tablets?"}],"howToPlay":"Pick rock, paper or scissors by tapping a token or pressing R, P or S. Your throw is sealed and revealed together with your rival's: rock crushes scissors, scissors cut paper, paper covers rock. The winner scores a point, a draw scores nothing and does not break a streak, and every third win in a row adds a bonus point. First to 5 points wins the match. In 2 players mode Player 1 seals a throw, passes the device, then Player 2 seals theirs.","orientation":"any","playMode":"Both","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["rock paper scissors","hand game","duel","casual","quick game","multiplayer"],"tips":["Normal and Hard learn your habits: if you love rock, expect paper. Mix your throws up.","A draw does not break your streak, so a run of three wins still earns the bonus point.","Online throws are sealed until both players have picked, so there is no advantage in waiting.","Watch the history strip: patterns your rival cannot see are patterns you can exploit."],"title":"Rock Paper Scissors"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "Rock Paper Scissors is the playground classic as a proper duel. Every throw is sealed first and revealed together, so nobody can react to the other side: you pick, your rival picks, then both hands open at once. Rock crushes scissors, scissors cut paper, paper covers rock, and the first to 5 points takes the match. Win three throws in a row and your streak earns a bonus point.\n\nAgainst the computer you choose the challenge. Easy throws completely at random, but Normal watches which throw you favour and Hard also learns what you tend to play after each throw, so repeating yourself gets punished. On one device, two players seal secret picks and pass the screen between throws. Online, you play a friend with a code or join a quick match, and throws stay sealed until both are in.\n\nYour match record and best streak against the computer are saved on your device. A match takes a minute or two: perfect for settling a friendly bet.",
+  "author": "PewPlay",
+  "category": "Casual",
+  "controls": [
+    {
+      "input": "Click / Tap a token",
+      "action": "Seal your throw: rock, paper or scissors"
+    },
+    {
+      "input": "R / P / S (or 1 / 2 / 3)",
+      "action": "Seal rock, paper or scissors"
+    },
+    {
+      "input": "Enter / Space",
+      "action": "Next throw after the reveal"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Fullscreen on/off, also from the menu"
+    },
+    {
+      "input": "Esc",
+      "action": "Pause (Esc leaves fullscreen first)"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "Seal your throw and reveal together: rock, paper, scissors duels vs the computer, a friend on one device, or online. First to 5 wins.",
+  "faq": [
+    {
+      "answer": "Yes. It is completely free and runs in your browser with no download or sign-up.",
+      "question": "Is Rock Paper Scissors free to play?"
+    },
+    {
+      "answer": "Yes. Choose Online, create a match and share the six-character code with your friend, join with their code, or pick a quick match against the next player who is waiting. Throws are sealed until both are in, so neither side can react to the other. A mini ping readout sits bottom-left while you play.",
+      "question": "Can I play online against a friend?"
+    },
+    {
+      "answer": "Yes. In 2 players mode Player 1 seals a secret throw, passes the device, and Player 2 seals theirs before the reveal.",
+      "question": "Can two people play on the same device?"
+    },
+    {
+      "answer": "No. The computer seals its throw before you pick. Easy is purely random; Normal and Hard only use your past throws in the match to guess what you might play next.",
+      "question": "Does the computer cheat?"
+    },
+    {
+      "answer": "Yes. You simply tap the big token you want, in portrait or landscape, and the red button top-right opens fullscreen.",
+      "question": "Does it work on phones and tablets?"
+    }
+  ],
+  "howToPlay": "Pick rock, paper or scissors by tapping a token or pressing R, P or S. Your throw is sealed and revealed together with your rival's: rock crushes scissors, scissors cut paper, paper covers rock. The winner scores a point, a draw scores nothing and does not break a streak, and every third win in a row adds a bonus point. First to 5 points wins the match. In 2 players mode Player 1 seals a throw, passes the device, then Player 2 seals theirs. The score sits big at the top, with the throw and streaks at the top-left; the red button top-right is fullscreen, and online a mini ping sits bottom-left.",
+  "orientation": "any",
+  "playMode": "Both",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "rock paper scissors",
+    "hand game",
+    "duel",
+    "casual",
+    "quick game",
+    "multiplayer"
+  ],
+  "tips": [
+    "Normal and Hard learn your habits: if you love rock, expect paper. Mix your throws up.",
+    "A draw does not break your streak, so a run of three wins still earns the bonus point.",
+    "Online throws are sealed until both players have picked, so there is no advantage in waiting.",
+    "Watch the history strip: patterns your rival cannot see are patterns you can exploit."
+  ],
+  "title": "Rock Paper Scissors"
+}
