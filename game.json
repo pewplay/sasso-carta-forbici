@@ -26,14 +26,19 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Seal your throw and reveal together: rock, paper, scissors duels vs the computer, a friend on one device, or online. First to 5 wins.",
+  "seoTitle": "Rock Paper Scissors: 2 Player Game Online Free",
+  "description": "Rock Paper Scissors free online: sealed throws revealed together against the computer, a friend or an online rival, first to 5 points.",
   "faq": [
+    {
+      "question": "What are the rules of Rock Paper Scissors?",
+      "answer": "Each player secretly picks one of three shapes. Rock beats scissors, scissors beat paper and paper beats rock; matching choices are a draw. Here, the first to 5 points wins."
+    },
     {
       "answer": "Yes. It is completely free and runs in your browser with no download or sign-up.",
       "question": "Is Rock Paper Scissors free to play?"
     },
     {
-      "answer": "Yes. Choose Online, create a match and share the six-character code with your friend, join with their code, or pick a quick match against the next player who is waiting. Throws are sealed until both are in, so neither side can react to the other. A mini ping readout sits bottom-left while you play.",
+      "answer": "Yes. Choose Online, create a match and share the six-character code with your friend, join with their code, or pick a quick match against the next player who is waiting. Throws are sealed until both are in, so neither side can react to the other.",
       "question": "Can I play online against a friend?"
     },
     {
@@ -45,11 +50,11 @@
       "question": "Does the computer cheat?"
     },
     {
-      "answer": "Yes. You simply tap the big token you want, in portrait or landscape, and the red button top-right opens fullscreen.",
+      "answer": "Yes. You simply tap the big token you want, in portrait or landscape.",
       "question": "Does it work on phones and tablets?"
     }
   ],
-  "howToPlay": "Pick rock, paper or scissors by tapping a token or pressing R, P or S. Your throw is sealed and revealed together with your rival's: rock crushes scissors, scissors cut paper, paper covers rock. The winner scores a point, a draw scores nothing and does not break a streak, and every third win in a row adds a bonus point. First to 5 points wins the match. In 2 players mode Player 1 seals a throw, passes the device, then Player 2 seals theirs. The score sits big at the top, with the throw and streaks at the top-left; the red button top-right is fullscreen, and online a mini ping sits bottom-left.",
+  "howToPlay": "In Rock Paper Scissors, the goal is to reach 5 points before your rival. Tap a token or press R, P or S to seal your throw. Both choices are revealed together. Rock crushes scissors, scissors cut paper and paper covers rock. In 2 players mode, the first player chooses in secret and passes the device to the second.\n\nWinning a throw earns one point. A draw scores nothing and does not break a streak, while every third win in a row adds a bonus point. The first to 5 takes the match. Against the computer, Easy throws at random, Normal watches your favourite choice and Hard also learns what you tend to play next. You can also play online with a code or quick match.",
   "orientation": "any",
   "playMode": "Both",
   "screenshots": [
